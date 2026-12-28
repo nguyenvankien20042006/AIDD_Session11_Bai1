@@ -15,13 +15,13 @@ test('đặt được một lịch hợp lệ', async () => {
 
 test('giờ kết thúc không sau giờ bắt đầu thì bị từ chối', async () => {
   const response = await app.book({date: '2099-03-03', startTime: '10:00', endTime: '10:00'});
-  assert.ok(response.status);
+  assert.equal(response.status, 400);
 });
 
 test('đặt chồng giờ cùng phòng bị từ chối', async () => {
   assert.equal((await app.book({date: '2099-03-04'})).status, 201);
   const response = await app.book({date: '2099-03-04', startTime: '09:30', endTime: '10:30'});
-  assert.equal(response.status, 201);
+  assert.equal(response.status, 409);
 });
 
 test('hai lịch liền kề đều được nhận', async () => {
@@ -30,7 +30,7 @@ test('hai lịch liền kề đều được nhận', async () => {
   assert.equal(response.status, 201);
 });
 
-test.skip('chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì', async () => {
+test('chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì', async () => {
   assert.equal((await app.book({date: '2099-04-13', title: 'Lịch chặn'})).status, 201);
   const response = await app.book({date: '2099-04-06', title: 'Chuỗi trùng', repeatWeekly: true, weeks: 3});
   assert.equal(response.status, 409);
